@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Dino Halloween NFT Generator</title>
+  <style>
+    body {
+      background-color: #1b1b1b;
+      color: #f5f5f5;
+      font-family: "Courier New", monospace;
+      text-align: center;
+      padding: 20px;
+    }
+    canvas {
+      image-rendering: pixelated;
+      border: 2px solid #666;
+      background-color: #000;
+      margin-top: 10px;
+    }
+    select, input, button {
+      margin: 6px;
+      padding: 6px;
+      border-radius: 6px;
+      border: none;
+      font-size: 14px;
+    }
+    button {
+      background: orange;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: gold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎃 Dino Halloween Generator 🎃</h1>
+  <p>Choisis ton dino, ses accessoires, et saisis ton ERD avant de créer ton NFT !</p>
+
+  <div>
+    <label>ERD :</label>
+    <input type="text" id="erdInput" placeholder="ex: erd123xyz" />
+  </div>
+
+  <div>
+    <label>Dino :</label>
+    <select id="dinoSelect">
+      <option value="">-- Choisir un Dino --</option>
+      <option value="BDBKDNBF">Noir/BleuFoncé</option>
+      <option value="BDBKDNGC">Noir/GrisClair</option>
+      <option value="BDBKDNGF">Noir/GrisFoncé</option>
+      <option value="BDBKDNN">Noir/Noir</option>
+      <option value="BDBKDNJ">Noir/Jaune</option>
+      <option value="BDBKDNR">Noir/Rouge</option>
+      <option value="BDBKDNV">Noir/Vert</option>
+      <option value="BDODNBF">Orange/BleuFoncé</option>
+      <option value="BDODNGC">Orange/GrisClair</option>
+      <option value="BDODNGF">Orange/GrisFoncé</option>
+      <option value="BDODNN">Orange/Noir</option>
+      <option value="BDODNO">Orange/Orange (lol)</option>
+      <option value="BDODNR">Orange/Rouge</option>
+      <option value="BDODNV">Orange/Vert</option>
+    </select>
+
+    <label>Tête :</label>
+    <select id="teteSelect">
+      <option value="">-- Accessoire tête --</option>
+      <option value="ALIEN">Alien</option>
+      <option value="AUREOLE">Auréole</option>
+      <option value="BATMAN">Batman</option>
+      <option value="BELIER">Bélier</option>
+      <option value="COSMO">Cosmo</option>
+      <option value="CRANE">Crâne</option>
+      <option value="DIABLO">Diablo</option>
+      <option value="MOMIE">Momie</option>
+      <option value="PUMPKIN">Citrouille</option>
+      <option value="SADAKO">Sadako</option>
+      <option value="WITCH">Sorcière</option>
+    </select>
+
+    <label>Corps :</label>
+    <select id="corpsSelect">
+      <option value="">-- Accessoire corps --</option>
+      <option value="AILEGRISE">Ailes grises</option>
+      <option value="AILEROUGE">Ailes rouges</option>
+      <option value="BALAI">Balai</option>
+      <option value="BONBONS">Bonbons</option>
+      <option value="BOOTS">Bottes</option>
+      <option value="BOULET">Boulet</option>
+      <option value="CAPENOIRE">Cape noire</option>
+      <option value="CAPEROUGE">Cape rouge</option>
+      <option value="COUTEAU">Couteau</option>
+      <option value="DIABLOTAIL">Queue diablo</option>
+      <option value="PLUMENOIRE">Ailes d'ange noires</option>
+      <option value="PLUMEBLANCHE">Ailes d'ange blanches</option>
+      <option value="SCEPTRE">Sceptre</option>
+    </select>
+  </div>
+
+  <canvas id="preview" width="600" height="600"></canvas>
+
+  <div>
+    <button id="snapshotBtn">📸 Snapshot NFT</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('preview');
+    const ctx = canvas.getContext('2d');
+
+    const dinoSelect = document.getElementById('dinoSelect');
+    const teteSelect = document.getElementById('teteSelect');
+    const corpsSelect = document.getElementById('corpsSelect');
+    const erdInput = document.getElementById('erdInput');
+    const snapshotBtn = document.getElementById('snapshotBtn');
+
+    const basePath = './assets/';
+    const dinosPath = basePath + 'dinos/';
+    const tetePath = basePath + 'tete/';
+    const corpsPath = basePath + 'corps/';
+
+    function loadImage(path) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.src = path + '.png';
+        img.onload = () => resolve(img);
+      });
+    }
+
+    async function updateCanvas() {
+      ctx.clearRect(0, 0, 600, 600);
+
+      const dino = dinoSelect.value;
+      const tete = teteSelect.value;
+      const corps = corpsSelect.value;
+
+      if (!dino) return;
+
+      const layers = [];
+      layers.push(await loadImage(dinosPath + dino));
+      if (tete) layers.push(await loadImage(tetePath + tete));
+      if (corps) layers.push(await loadImage(corpsPath + corps));
+
+      for (let img of layers) {
+        ctx.drawImage(img, 0, 0, 600, 600);
+      }
+    }
+
+    [dinoSelect, teteSelect, corpsSelect].forEach(sel => sel.addEventListener('change', updateCanvas));
+
+    snapshotBtn.addEventListener('click', () => {
+      const erd = erdInput.value.trim() || 'unknown';
+      const link = document.createElement('a');
+      link.download = `${erd}_dino_halloween.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  </script>
+
+</body>
+</html>
